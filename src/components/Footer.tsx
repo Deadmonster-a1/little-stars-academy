@@ -1,11 +1,12 @@
 import React from 'react';
 import { CONTACT_INFO } from '../data';
-import { HandDrawnStar, MapIllustration } from './SVGIcons';
 import { Mail, Phone, MapPin, Instagram, Facebook, ArrowUp } from 'lucide-react';
+import { triggerStarBurst } from './KidsElements';
 
 export const Footer: React.FC = () => {
   const handleScrollToTop = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    triggerStarBurst(e.clientX, e.clientY, 10);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -18,126 +19,103 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-cream text-ink pt-20 pb-12 relative z-20 overflow-hidden border-t-2 border-coral">
-      
-      {/* Background Star watermarks */}
-      <div className="absolute top-10 left-10 text-white/[0.02] pointer-events-none">
-        <HandDrawnStar size={120} />
-      </div>
-      <div className="absolute bottom-10 right-10 text-white/[0.02] pointer-events-none">
-        <HandDrawnStar size={200} />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-16 pb-16 border-b border-ink/10">
-          
-          <div className="lg:col-span-4 space-y-6 text-left">
-            <div className="flex items-center space-x-3">
-              <span className="text-marigold text-3xl font-semibold select-none animate-pulse-glow">✦</span>
-              <span className="text-ink font-editorial-hero text-3xl tracking-tight leading-none">
-                Little Stars<br/>Academy
+    <footer className="bg-cream text-ink pt-14 pb-10 relative z-20 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b-2 border-dashed border-ink/15 items-start">
+          {/* Brand */}
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <span
+                className="text-marigold text-3xl font-black select-none"
+                style={{ textShadow: '0 2px 0 #2C3E50' }}
+              >
+                ★
+              </span>
+              <span className="font-display font-bold text-3xl text-twilight-deep">
+                Little Stars
               </span>
             </div>
-            <p className="text-ink/60 font-sans leading-relaxed text-sm max-w-sm">
-              An offline early childhood learning haven nurturing stars ages 2–6 through tactile play, nature observation, and peer support.
+            <p className="text-ink/70 font-sans font-semibold text-sm max-w-xs">
+              Happy, play-first preschool for little stars ages 2–6.
             </p>
-            {/* Social Anchors */}
-            <div className="flex space-x-4 pt-2">
+            <div className="flex space-x-3 pt-1">
               <a
                 href="#"
-                aria-label="Visit Facebook"
-                className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center text-ink/80 hover:text-marigold hover:bg-black/10 hover:border-marigold/50 transition-all duration-300"
+                aria-label="Facebook"
+                className="w-10 h-10 rounded-full bg-white border-2 border-ink shadow-[2px_2px_0_#2C3E50] flex items-center justify-center hover:-translate-y-0.5 transition-transform"
               >
                 <Facebook size={18} />
               </a>
               <a
                 href="#"
-                aria-label="Visit Instagram"
-                className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center text-ink/80 hover:text-marigold hover:bg-black/10 hover:border-marigold/50 transition-all duration-300"
+                aria-label="Instagram"
+                className="w-10 h-10 rounded-full bg-white border-2 border-ink shadow-[2px_2px_0_#2C3E50] flex items-center justify-center hover:-translate-y-0.5 transition-transform"
               >
                 <Instagram size={18} />
               </a>
               <a
-                href="mailto:hello@littlestars.academy"
-                aria-label="Write to us"
-                className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center text-ink/80 hover:text-marigold hover:bg-black/10 hover:border-marigold/50 transition-all duration-300"
+                href={`mailto:${CONTACT_INFO.email}`}
+                aria-label="Email"
+                className="w-10 h-10 rounded-full bg-white border-2 border-ink shadow-[2px_2px_0_#2C3E50] flex items-center justify-center hover:-translate-y-0.5 transition-transform"
               >
                 <Mail size={18} />
               </a>
             </div>
           </div>
 
-          {/* Column 2: Quick links (2-cols) */}
-          <div className="lg:col-span-2 space-y-6">
-            <h4 className="text-ink font-mono text-[10px] uppercase tracking-[0.2em]">
-              Quick Links
-            </h4>
-            <div className="flex flex-col space-y-4 font-sans text-sm text-ink/70">
-              <a href="#why-us" onClick={(e) => handleLinkClick(e, '#why-us')} className="text-ink/70 hover:text-marigold font-sans transition-colors inline-block hover:translate-x-1 duration-300">Why Us</a>
-              <a href="#programs" onClick={(e) => handleLinkClick(e, '#programs')} className="text-ink/70 hover:text-marigold font-sans transition-colors inline-block hover:translate-x-1 duration-300">Programs</a>
-              <a href="#day-here" onClick={(e) => handleLinkClick(e, '#day-here')} className="text-ink/70 hover:text-marigold font-sans transition-colors inline-block hover:translate-x-1 duration-300">A Day Here</a>
-              <a href="#teachers" onClick={(e) => handleLinkClick(e, '#teachers')} className="text-ink/70 hover:text-marigold font-sans transition-colors inline-block hover:translate-x-1 duration-300">Educators</a>
-              <a href="#admissions" onClick={(e) => handleLinkClick(e, '#admissions')} className="text-ink/70 hover:text-marigold font-sans transition-colors inline-block hover:translate-x-1 duration-300">Admissions</a>
+          {/* Quick Links */}
+          <div className="space-y-3">
+            <h4 className="font-display font-bold text-lg text-ink">Explore</h4>
+            <div className="grid grid-cols-2 gap-2.5 text-sm font-sans font-bold text-ink/70">
+              <a href="#why-us" onClick={(e) => handleLinkClick(e, '#why-us')} className="hover:text-twilight-deep">
+                Why Us
+              </a>
+              <a href="#programs" onClick={(e) => handleLinkClick(e, '#programs')} className="hover:text-twilight-deep">
+                Programs
+              </a>
+              <a href="#day-here" onClick={(e) => handleLinkClick(e, '#day-here')} className="hover:text-twilight-deep">
+                A Day Here
+              </a>
+              <a href="#teachers" onClick={(e) => handleLinkClick(e, '#teachers')} className="hover:text-twilight-deep">
+                Teachers
+              </a>
+              <a href="#admissions" onClick={(e) => handleLinkClick(e, '#admissions')} className="hover:text-twilight-deep">
+                Fees
+              </a>
+              <a href="#book-visit" onClick={(e) => handleLinkClick(e, '#book-visit')} className="hover:text-twilight-deep">
+                Book Visit
+              </a>
             </div>
           </div>
 
-          {/* Column 3: Contact Coordinates (3-cols) */}
-          <div className="lg:col-span-3 space-y-6 text-left">
-            <h4 className="text-ink font-mono text-[10px] uppercase tracking-[0.2em]">
-              Contact Us
-            </h4>
-            <div className="space-y-4 text-sm text-ink/80 font-mono">
-              <div className="flex items-start space-x-3">
-                <MapPin size={18} className="text-marigold mt-0.5 shrink-0" />
-                <span className="leading-relaxed">{CONTACT_INFO.address}</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone size={18} className="text-coral shrink-0" />
-                <span>{CONTACT_INFO.phone}</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail size={18} className="text-meadow shrink-0" />
-                <span>{CONTACT_INFO.email}</span>
-              </div>
+          {/* Contact */}
+          <div className="space-y-3 text-sm font-sans font-semibold text-ink/75">
+            <h4 className="font-display font-bold text-lg text-ink">Visit Us</h4>
+            <div className="flex items-start gap-2.5">
+              <MapPin size={16} className="text-coral mt-0.5 shrink-0" />
+              <span>{CONTACT_INFO.address}</span>
             </div>
-          </div>
-
-          {/* Column 4: Map Placeholder Box (3-cols) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-ink font-mono text-[10px] uppercase tracking-[0.2em]">
-              Academy Hub
-            </h4>
-            <div className="rounded-2xl overflow-hidden border border-black/10 h-32 bg-black/5 shadow-inner">
-              <MapIllustration />
+            <div className="flex items-center gap-2.5">
+              <Phone size={16} className="text-meadow shrink-0" />
+              <span>{CONTACT_INFO.phone}</span>
             </div>
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink/40 mb-6 block">★ Serving playgroups in Green Fields zone</span>
-          </div>
-
-        </div>
-
-        {/* Bottom bar */}
-        <div className="border-t border-black/10 pt-8 mt-16 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 text-xs text-ink/40 font-mono">
-          <div>
-            &copy; {new Date().getFullYear()} Little Stars Academy. All rights reserved.
-          </div>
-          <div className="flex space-x-6">
-            <span>Privacy Policy</span>
-            <span>Terms of Service</span>
-          </div>
-          <div>
-            <button
-              onClick={handleScrollToTop}
-              className="flex items-center space-x-2 text-ink/60 hover:text-marigold transition-colors focus:outline-none bg-black/5 hover:bg-black/10 px-4 py-2 rounded-full border border-black/10"
-              aria-label="Scroll back to top of page"
-            >
-              <span>Back to star sky</span>
-              <ArrowUp size={12} className="text-marigold animate-bounce" />
-            </button>
+            <div className="flex items-center gap-2.5">
+              <Mail size={16} className="text-twilight shrink-0" />
+              <span>{CONTACT_INFO.email}</span>
+            </div>
           </div>
         </div>
 
+        <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-sans font-bold text-ink/50">
+          <span>© {new Date().getFullYear()} Little Stars Academy</span>
+          <button
+            onClick={handleScrollToTop}
+            className="flex items-center gap-1.5 bg-white text-ink px-4 py-2 rounded-full border-2 border-ink shadow-[2px_2px_0_#2C3E50] hover:-translate-y-0.5 transition-transform cursor-pointer"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={13} />
+          </button>
+        </div>
       </div>
     </footer>
   );

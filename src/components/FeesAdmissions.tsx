@@ -1,246 +1,190 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FAQ_DATA, PROGRAMS_DATA } from '../data';
-import { HelpCircle } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { FAQItem, Program } from '../types';
+import { Plus } from 'lucide-react';
+import { WaveDivider, triggerStarBurst } from './KidsElements';
+
+const ADMISSION_STEPS = [
+  { num: '1', emoji: '📅', title: 'Book Tour', desc: 'Pick a sunny morning slot.' },
+  { num: '2', emoji: '🧸', title: 'Play Session', desc: '30 mins of happy exploring.' },
+  { num: '3', emoji: '💬', title: 'Meet Teachers', desc: 'Quick chat on goals.' },
+  { num: '4', emoji: '🎉', title: 'Join the Fun', desc: 'Save your child’s spot!' },
+];
 
 export const FeesAdmissions: React.FC = () => {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_DATA[0]?.id || null);
   const [faqs, setFaqs] = useState<FAQItem[]>(FAQ_DATA);
   const [programs, setPrograms] = useState<Program[]>(PROGRAMS_DATA);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     const fetchFaqsAndPrograms = async () => {
       try {
         const [faqsRes, progRes] = await Promise.all([
           supabase.from('faqs').select('*').order('display_order', { ascending: true }),
-          supabase.from('programs').select('*')
+          supabase.from('programs').select('*'),
         ]);
-
         if (faqsRes.error) throw faqsRes.error;
         if (progRes.error) throw progRes.error;
 
-        if (faqsRes.data && faqsRes.data.length > 0) {
-          setFaqs(faqsRes.data);
-        }
+        if (faqsRes.data && faqsRes.data.length > 0) setFaqs(faqsRes.data);
         if (progRes.data && progRes.data.length > 0) {
-          const mapped: Program[] = progRes.data.map(item => ({
-            id: item.id,
-            name: item.name,
-            stars: item.stars,
-            ageRange: item.age_range,
-            highlights: item.highlights,
-            timing: item.timing,
-            annualFee: item.annual_fee
-          }));
-          setPrograms(mapped);
+          setPrograms(
+            progRes.data.map((item) => ({
+              id: item.id,
+              name: item.name,
+              stars: item.stars,
+              ageRange: item.age_range,
+              highlights: item.highlights,
+              timing: item.timing,
+              annualFee: item.annual_fee,
+            }))
+          );
         }
       } catch (err) {
         console.error('Failed to fetch FAQs/programs from Supabase, using local fallback:', err);
       }
     };
-
     fetchFaqsAndPrograms();
   }, []);
 
   const toggleFaq = (id: string) => {
-    // Don't toggle if the user is actively selecting text
-    if (window.getSelection()?.toString().trim().length) {
-      return;
-    }
-    if (openFaqId === id) {
-      setOpenFaqId(null);
-    } else {
-      setOpenFaqId(id);
-    }
+    setOpenFaqId((prev) => (prev === id ? null : id));
   };
 
-  const steps = [
-    {
-      num: '01',
-      title: 'Book an Academy Tour',
-      desc: 'Submit our simple inquiry form to arrange a private morning session to tour our garden spaces and playrooms.',
-    },
-    {
-      num: '02',
-      title: 'Warm Discovery Orientation',
-      desc: 'Bring your little star along for a gentle 30-minute sensory play session to observe their curiosity in action.',
-    },
-    {
-      num: '03',
-      title: 'Milestone Dialogue',
-      desc: 'Connect with our lead educator to review cognitive readiness, emotional goals, and customized settling-in paths.',
-    },
-    {
-      num: '04',
-      title: 'Secure Star Placement',
-      desc: 'Lock in your preferred cohort slot by completing our offline enrolment packet and stoking their star spark.',
-    },
-  ];
-
   return (
-    <section id="admissions" className="py-24 md:py-32 bg-[#FDFDFD] scroll-mt-12 relative z-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Editorial Section Header */}
-        <div className="max-w-3xl mb-24 space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center space-x-4"
-          >
-            <div className="h-[1px] w-12 bg-coral/40"></div>
-            <span className="text-coral font-mono text-xs uppercase tracking-[0.2em]">
-              Admissions & Investment
+    <section
+      id="admissions"
+      className="pt-20 pb-28 md:pt-28 md:pb-36 bg-white scroll-mt-24 md:scroll-mt-28 relative z-10 overflow-hidden"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-2xl mx-auto mb-12"
+        >
+          <span className="inline-flex items-center gap-2 bg-[#FFEFF3] border-2 border-ink rounded-full px-4 py-1 font-display font-bold text-sm text-ink mb-4 shadow-[2px_2px_0_#2C3E50]">
+            ⭐ Admissions &amp; Fees
+          </span>
+          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.08]">
+            Simple steps,{' '}
+            <span className="text-coral inline-block -rotate-1 bg-[#FFEFF3] px-4 py-1 rounded-2xl border-4 border-coral border-dashed">
+              clear fees.
             </span>
-          </motion.div>
-          
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-ink text-editorial-hero font-bold tracking-tight leading-[1.05]"
-          >
-            Clear paths, <br/>
-            <span className="text-ink/40 italic font-serif font-normal block mt-2">straightforward terms.</span>
-          </motion.h2>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="text-ink/70 text-editorial-body max-w-xl"
-          >
-            We hold transparency as a core trust building block. Explore our standard structural program terms and sequential steps below.
-          </motion.p>
+          </h2>
+        </motion.div>
+
+        {/* 4 Playful Admission Steps */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+          {ADMISSION_STEPS.map((step, i) => {
+            const colors = ['bg-[#FFF7E2]', 'bg-[#FFEFF3]', 'bg-[#EBFAF3]', 'bg-[#F0ECFF]'];
+            return (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, y: 28, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: i * 0.08, type: 'spring', stiffness: 220, damping: 20 }}
+                whileHover={{ y: -6, scale: 1.03 }}
+                onClick={(e) => triggerStarBurst(e.clientX, e.clientY, 6)}
+                className={`rounded-[1.75rem] border-4 border-ink shadow-[4px_4px_0_#2C3E50] p-5 text-center cursor-pointer ${colors[i]}`}
+              >
+                <div className="text-4xl mb-2">{step.emoji}</div>
+                <span className="inline-block bg-white border-2 border-ink rounded-full px-2.5 py-0.5 font-display font-bold text-xs mb-2">
+                  Step {step.num}
+                </span>
+                <h3 className="font-display font-bold text-lg text-ink leading-tight">{step.title}</h3>
+                <p className="font-sans font-semibold text-xs text-ink/70 mt-1">{step.desc}</p>
+              </motion.div>
+            );
+          })}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 lg:gap-32 items-start mb-32">
-          
-          {/* Left Column: Typographic Fee Structure */}
-          <div className="space-y-12">
-            <h3 className="text-ink font-serif italic text-2xl lg:text-3xl mb-8">
-              Annual Term Value
-            </h3>
-            
-            <div className="space-y-0 border-t border-black/[0.04]">
+        {/* Fee Cards Row + FAQ Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Compact Fee Table */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55 }}
+            className="lg:col-span-5 bg-cream rounded-[2rem] border-4 border-ink shadow-[6px_6px_0_#2C3E50] p-6 sm:p-8"
+          >
+            <h3 className="font-display font-bold text-2xl text-ink mb-5">💰 Annual Fees</h3>
+            <div className="space-y-3">
               {programs.map((prog) => (
-                <div key={prog.id} className="group py-8 border-b border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all duration-500 hover:bg-white hover:shadow-paper-hover rounded-3xl px-6 -mx-6">
+                <div
+                  key={prog.id}
+                  className="flex items-center justify-between bg-white rounded-2xl border-3 border-ink/15 px-4 py-3 hover:border-marigold transition-colors"
+                >
                   <div>
-                    <h4 className="text-ink font-display font-bold text-2xl tracking-tight mb-2 group-hover:text-coral transition-colors duration-300">
-                      {prog.name}
-                    </h4>
-                    <div className="flex items-center space-x-3 text-ink/50 font-mono text-[10px] uppercase tracking-[0.2em]">
-                      <span>{prog.ageRange} Years</span>
-                      <span className="w-1 h-1 bg-ink/20 rounded-full"></span>
-                      <span>{prog.timing}</span>
+                    <div className="font-display font-bold text-lg text-ink leading-tight">
+                      {prog.name
+                        .replace('Lower Kindergarten (LKG)', 'LKG')
+                        .replace('Upper Kindergarten (UKG)', 'UKG')}
                     </div>
+                    <div className="font-sans font-semibold text-xs text-ink/55">Ages {prog.ageRange}</div>
                   </div>
-                  <div className="font-display font-bold text-3xl lg:text-4xl tracking-tight text-ink">
+                  <div className="font-display font-bold text-xl text-twilight-deep">
                     ₹{prog.annualFee.toLocaleString()}
                   </div>
                 </div>
               ))}
             </div>
-
-            {/* Subtle Fee Notice */}
-            <div className="pt-8">
-              <p className="text-ink/40 font-serif italic text-sm leading-relaxed max-w-md">
-                Fees cover Montessori materials, safety monitoring, and organic fruit snacks. Star Bus transportation is calculated separately upon formal admission check.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Winding Path Admissions Steps */}
-          <div className="relative">
-            <h3 className="text-ink font-serif italic text-2xl lg:text-3xl mb-12">
-              The Journey Inward
-            </h3>
-            
-            <div className="relative space-y-16 pl-6 sm:pl-10 border-l border-ink/10">
-              {steps.map((step, index) => (
-                <div key={step.num} className="relative group">
-                  {/* Floating Number Node */}
-                  <div className="absolute -left-[45px] sm:-left-[60px] top-0 w-12 h-12 bg-white border border-ink/10 rounded-full flex items-center justify-center font-serif text-lg text-ink shadow-[0_8px_16px_-6px_rgba(0,0,0,0.05)] group-hover:border-coral group-hover:text-coral transition-all duration-300 z-10">
-                    {step.num}
-                  </div>
-                  
-                  <div className="pt-2 pb-6">
-                    <h4 className="text-ink font-display font-bold text-xl lg:text-2xl tracking-tight mb-3 group-hover:text-coral transition-colors duration-300">
-                      {step.title}
-                    </h4>
-                    <p className="text-ink/60 font-sans text-base leading-relaxed">
-                      {step.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ Accordion Section (Editorial Style) */}
-        <div className="max-w-3xl mx-auto pt-16 border-t border-black/[0.04]">
-          <div className="mb-16 text-center space-y-4">
-            <h3 className="text-ink font-display font-bold text-4xl lg:text-5xl tracking-tight">
-              Curious Minds Ask
-            </h3>
-            <p className="text-ink/60 font-serif italic text-lg">
-              Clear, practical answers about our curriculum and safety.
+            <p className="text-xs font-sans font-semibold text-ink/55 mt-4">
+              Includes art kits &amp; healthy fruit snacks. Bus service optional.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="space-y-4">
+          {/* Interactive FAQ Accordion */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55 }}
+            className="lg:col-span-7 space-y-3"
+          >
+            <h3 className="font-display font-bold text-2xl text-ink mb-4">🙋 Quick Questions</h3>
             {faqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div
                   key={faq.id}
-                  className="group border-b border-black/[0.04]"
+                  className={`rounded-2xl border-3 border-ink transition-colors overflow-hidden ${
+                    isOpen ? 'bg-[#FFF7E2] shadow-[4px_4px_0_#2C3E50]' : 'bg-white shadow-[2px_2px_0_#2C3E50]'
+                  }`}
                 >
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
                     onClick={() => toggleFaq(faq.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleFaq(faq.id);
-                      }
-                    }}
-                    className="w-full text-left py-6 flex items-start justify-between gap-6 font-display font-semibold text-lg lg:text-xl text-ink hover:text-twilight focus:outline-none transition-colors duration-200 cursor-pointer select-text"
                     aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${faq.id}`}
+                    className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 font-display font-bold text-base sm:text-lg text-ink cursor-pointer"
                   >
-                    <span className="tracking-tight leading-snug">{faq.question}</span>
-
-                    <div className="mt-1 shrink-0">
-                      <motion.div
-                        animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        className="text-coral"
-                      >
-                        <span className="text-2xl font-serif leading-none">+</span>
-                      </motion.div>
-                    </div>
-                  </div>
-
+                    <span>{faq.question}</span>
+                    <motion.span
+                      animate={{ rotate: isOpen ? 45 : 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="shrink-0 w-8 h-8 rounded-full bg-white border-2 border-ink flex items-center justify-center"
+                    >
+                      <Plus size={18} strokeWidth={3} />
+                    </motion.span>
+                  </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
-                        id={`faq-answer-${faq.id}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.28 }}
                         className="overflow-hidden"
                       >
-                        <div className="pb-8 text-base text-ink/60 leading-relaxed font-sans pr-12">
+                        <div className="px-5 pb-4 text-sm sm:text-base font-sans font-semibold text-ink/75 leading-relaxed">
                           {faq.answer}
                         </div>
                       </motion.div>
@@ -249,11 +193,11 @@ export const FeesAdmissions: React.FC = () => {
                 </div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
-
       </div>
+
+      <WaveDivider fill="#F0ECFF" className="absolute bottom-0 left-0 right-0" />
     </section>
   );
 };
-

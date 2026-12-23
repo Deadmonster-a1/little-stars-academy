@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Bell } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
 interface Announcement {
   id: string;
@@ -16,6 +16,8 @@ export const AnnouncementPopup: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     const fetchAnnouncement = async () => {
       try {
         const { data, error } = await supabase

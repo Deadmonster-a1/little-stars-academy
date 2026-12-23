@@ -1,132 +1,141 @@
 import React, { useState } from 'react';
-import { StoryCircleIllustration, OutdoorIllustration, ArtIllustration, HandDrawnStar } from './SVGIcons';
+import { motion } from 'motion/react';
+import { StoryCircleIllustration, OutdoorIllustration, ArtIllustration } from './SVGIcons';
+import { WaveDivider, triggerStarBurst } from './KidsElements';
 
 const MOMENTS = [
   {
     id: '01',
-    category: 'Literacy Core',
-    title: 'Story circles and sensory canopy loops',
-    desc: 'Under the reading oak, where stories come alive',
-    color: 'bg-[#FDF9F1]', // Marigold tinted cream
-    textColor: 'text-marigold',
-    illustration: <StoryCircleIllustration className="w-full h-full text-twilight opacity-80" />
+    emoji: '📖',
+    category: 'Story Time',
+    title: 'Reading Oak',
+    color: 'bg-[#FFF7E2]',
+    tilt: '-rotate-2',
+    badge: 'bg-marigold',
+    tape: 'bg-coral/60',
+    illustration: StoryCircleIllustration,
   },
   {
     id: '02',
-    category: 'Bio Garden',
-    title: 'Exploring ecosystems in cherry tomato fields',
-    desc: 'Tiny hands exploring wormholes and wild tomato gardens',
-    color: 'bg-[#F2FAF6]', // Meadow tinted cream
-    textColor: 'text-meadow',
-    illustration: <OutdoorIllustration className="w-full h-full text-twilight opacity-80" />
+    emoji: '🐞',
+    category: 'Garden Lab',
+    title: 'Little Explorers',
+    color: 'bg-[#EBFAF3]',
+    tilt: 'rotate-1',
+    badge: 'bg-meadow',
+    tape: 'bg-marigold/70',
+    illustration: OutdoorIllustration,
   },
   {
     id: '03',
-    category: 'Creative Studio',
-    title: 'Expressive finger-painting and pressed art projects',
-    desc: 'Mini masterworks with fingerpaint and boundless wonder',
-    color: 'bg-[#FFF5F3]', // Coral tinted cream
-    textColor: 'text-coral',
-    illustration: <ArtIllustration className="w-full h-full text-twilight opacity-80" />
-  }
+    emoji: '🎨',
+    category: 'Art Corner',
+    title: 'Paint & Giggle',
+    color: 'bg-[#FFEFF3]',
+    tilt: '-rotate-1',
+    badge: 'bg-coral text-white',
+    tape: 'bg-twilight/60',
+    illustration: ArtIllustration,
+  },
 ];
 
 export const LittleMoments: React.FC = () => {
-  const [hoveredIndex, setHoveredIndex] = useState<number>(0);
+  const [likes, setLikes] = useState<Record<string, number>>({ '01': 14, '02': 19, '03': 22 });
+
+  const handleHeart = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setLikes((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+    triggerStarBurst(e.clientX, e.clientY, 10);
+  };
 
   return (
-    <section id="moments" className="py-24 md:py-48 bg-white relative z-10">
-      <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-12">
-        
-        {/* Cinematic Center Hero */}
-        <div className="text-center max-w-5xl mx-auto mb-20 md:mb-32 flex flex-col items-center">
-          <h2 className="text-ink text-editorial-hero font-bold tracking-tight leading-[1.05] text-balance mb-6">
-            Little moments of <span className="italic font-serif font-normal text-ink/40">infinite wonder</span>
-          </h2>
-          <p className="text-ink/60 font-sans text-xl leading-relaxed max-w-2xl">
-            Instead of sterile stock photography of staged children, we share these hand-illustrated storybook windows into our classroom rituals.
-          </p>
-        </div>
-
-        {/* Horizontal Accordion Gallery */}
-        <div 
-          className="flex flex-col lg:flex-row w-full h-[800px] lg:h-[700px] gap-4"
-          onMouseLeave={() => setHoveredIndex(0)}
+    <section
+      id="moments"
+      className="pt-20 pb-28 md:pt-28 md:pb-36 bg-cream bg-polka relative z-10 overflow-hidden scroll-mt-24 md:scroll-mt-28"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
         >
+          <span className="inline-flex items-center gap-2 bg-white border-2 border-ink rounded-full px-4 py-1 font-display font-bold text-sm text-ink mb-4 shadow-[2px_2px_0_#2C3E50]">
+            💫 Happy Moments
+          </span>
+          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.08]">
+            Little hands,{' '}
+            <span className="text-coral inline-block rotate-1 bg-white px-4 py-1 rounded-2xl border-4 border-coral border-dashed">
+              big wonder.
+            </span>
+          </h2>
+        </motion.div>
+
+        {/* Playful Illustrated Polaroid Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {MOMENTS.map((moment, idx) => {
-            const isHovered = hoveredIndex === idx;
+            const Illustration = moment.illustration;
             return (
-              <div
+              <motion.div
                 key={moment.id}
-                onMouseEnter={() => setHoveredIndex(idx)}
-                className={`relative overflow-hidden rounded-[2.5rem] transition-all duration-[800ms] ease-[cubic-bezier(0.25,1,0.1,1)] cursor-pointer flex flex-col justify-end p-6 md:p-10 border border-black/5 ${moment.color} ${isHovered ? 'lg:flex-[3] flex-[3]' : 'lg:flex-1 flex-[1]'}`}
+                initial={{ opacity: 0, y: 32, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: idx * 0.1, type: 'spring', stiffness: 220, damping: 20 }}
+                whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
+                onClick={(e) => triggerStarBurst(e.clientX, e.clientY, 10)}
+                className={`card-playful ${moment.color} ${moment.tilt} p-5 flex flex-col cursor-pointer select-none group relative`}
               >
-                
-                {/* Illustration Container (Fades in slightly and scales when active) */}
-                <div className={`absolute inset-0 pointer-events-none p-12 lg:p-24 flex items-center justify-center transition-all duration-1000 ease-out ${isHovered ? 'scale-100 opacity-100' : 'scale-95 opacity-50'}`}>
-                  <div className="w-full h-full max-w-[500px] max-h-[500px]">
-                    {moment.illustration}
+                {/* Cute craft tape strip at top */}
+                <span
+                  className={`absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-5 rounded-sm ${moment.tape} rotate-2 pointer-events-none z-20`}
+                  aria-hidden="true"
+                />
+
+                <div className="bg-white rounded-[1.5rem] border-3 border-ink h-56 flex items-center justify-center p-5 overflow-hidden relative">
+                  <div className="w-full h-full max-w-[220px] transition-transform duration-500 group-hover:scale-110">
+                    <Illustration className="w-full h-full text-twilight" />
                   </div>
+                  <span
+                    className={`absolute top-3 left-3 px-3 py-1 rounded-full border-2 border-ink font-display font-bold text-xs shadow-[2px_2px_0_#2C3E50] ${moment.badge}`}
+                  >
+                    {moment.emoji} {moment.category}
+                  </span>
                 </div>
 
-                {/* Content Overlay */}
-                <div className="relative z-10 w-full">
-                  <div className={`flex flex-col md:flex-row md:items-end justify-between gap-6 transition-opacity duration-500 delay-100 ${isHovered ? 'opacity-100' : 'opacity-0 lg:opacity-100 lg:scale-100'}`}>
-                    
-                    <div className="space-y-4">
-                      {/* Meta Tag */}
-                      <div className="flex items-center space-x-2 text-[10px] font-mono font-bold tracking-[0.2em] uppercase">
-                        <HandDrawnStar size={12} className={moment.textColor} />
-                        <span className="text-ink/50">NURTURED DISCOVERY INDEX · ✦ {moment.id}</span>
-                      </div>
-                      
-                      {/* Only visible when hovered on desktop, always visible on mobile if flexed */}
-                      <div className={`transition-all duration-700 ${isHovered ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 hidden lg:block lg:opacity-0'}`}>
-                        <h3 className="text-ink font-display font-bold text-3xl md:text-4xl tracking-tight leading-tight mb-2 max-w-lg">
-                          {moment.title}
-                        </h3>
-                        <p className="text-ink/70 font-sans text-lg max-w-md">
-                          {moment.desc}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    {/* Category Pill */}
-                    <div className="shrink-0">
-                      <div className={`inline-flex px-5 py-2 rounded-full border border-black/10 bg-white/50 backdrop-blur-md font-mono text-xs font-bold uppercase tracking-widest ${moment.textColor}`}>
-                        {moment.category}
-                      </div>
-                    </div>
-
-                  </div>
+                <div className="pt-5 pb-1 px-1 flex items-center justify-between gap-2">
+                  <h3 className="font-display font-bold text-2xl text-ink">{moment.title}</h3>
+                  <button
+                    type="button"
+                    onClick={(e) => handleHeart(moment.id, e)}
+                    className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border-2 border-ink shadow-[2px_2px_0_#2C3E50] font-display font-bold text-sm text-ink hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                    aria-label={`Love ${moment.title}`}
+                  >
+                    <span>❤️</span>
+                    <span>{likes[moment.id]}</span>
+                  </button>
                 </div>
-
-                {/* Desktop collapsed state title (Vertical text) */}
-                {!isHovered && (
-                  <div className="absolute inset-0 z-20 hidden lg:flex items-center justify-center pointer-events-none">
-                    <span className="font-display font-bold text-3xl text-ink tracking-tight whitespace-nowrap -rotate-90 opacity-40 transition-opacity duration-300">
-                      {moment.category}
-                    </span>
-                  </div>
-                )}
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
-        {/* Editorial Philosophy Quote */}
-        <div className="mt-32 md:mt-48 text-center max-w-5xl mx-auto px-4">
-          <h3 className="font-display font-bold text-4xl md:text-5xl lg:text-7xl leading-[1.1] text-ink text-balance tracking-tight">
-            "We believe childhood is a <span className="text-coral italic font-serif font-normal">sandbox</span>, not a race. Our stars find their glow because we let them explore without worksheets."
-          </h3>
-          <div className="mt-12 flex items-center justify-center gap-4 text-ink/50 font-mono text-sm tracking-[0.2em] uppercase font-semibold">
-            <HandDrawnStar size={16} className="text-marigold" />
-            <span>Little Stars Philosophy</span>
-            <HandDrawnStar size={16} className="text-marigold" />
-          </div>
-        </div>
-
+        {/* Punchy 1-line Quote */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="mt-16 text-center max-w-3xl mx-auto"
+        >
+          <p className="font-display font-bold text-2xl md:text-4xl text-ink leading-snug">
+            “Childhood is a <span className="text-coral">playground</span>, not a race.”
+          </p>
+        </motion.div>
       </div>
+
+      <WaveDivider fill="#FFFFFF" className="absolute bottom-0 left-0 right-0" />
     </section>
   );
 };

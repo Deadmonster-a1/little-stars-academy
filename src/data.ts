@@ -247,8 +247,8 @@ export const FAQ_DATA: FAQItem[] = [
 ];
 
 export const CONTACT_INFO = {
-  address: '12 Starry Meadow Lane, Block C, Green Fields, [City], [Pin Code]',
-  phone: '[+91 XXXXX XXXXX]',
+  address: '12 Starry Meadow Lane, Green Fields',
+  phone: '+91 98765 43210',
   email: 'hello@littlestars.academy',
   hours: 'Mon – Fri: 8:00 AM – 3:30 PM | Sat: 9:00 AM – 1:00 PM',
   foundedYear: '2018'

@@ -1,157 +1,250 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROGRAMS_DATA } from '../data';
 import { HandDrawnStar } from './SVGIcons';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Program } from '../types';
-import ScrollStack, { ScrollStackItem } from './ScrollStack/ScrollStack';
+import { Clock, Sparkles, ArrowRight } from 'lucide-react';
+import { WaveDivider, ToyBlocksDoodle, triggerStarBurst } from './KidsElements';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const PROGRAM_META: Record<
+  string,
+  { emoji: string; bg: string; pill: string; accent: string; chips: string[]; shortDesc: string }
+> = {
+  playgroup: {
+    emoji: '🧸',
+    bg: 'bg-[#FFF7E2]',
+    pill: 'bg-marigold text-ink',
+    accent: 'text-marigold-deep',
+    shortDesc: 'Gentle first steps with songs, sensory play & sharing.',
+    chips: ['Sensory Play', 'First Words', 'Sharing Circles'],
+  },
+  nursery: {
+    emoji: '🎨',
+    bg: 'bg-[#FFEFF3]',
+    pill: 'bg-coral text-white',
+    accent: 'text-coral',
+    shortDesc: 'Colors, clay, story loops & joyful independence.',
+    chips: ['Story Loops', 'Clay & Art', 'Pre-Math Fun'],
+  },
+  lkg: {
+    emoji: '🌱',
+    bg: 'bg-[#EBFAF3]',
+    pill: 'bg-meadow text-ink',
+    accent: 'text-meadow',
+    shortDesc: 'Phonics games, number puzzles & garden adventures.',
+    chips: ['Phonics Play', 'Patterns', 'Garden Time'],
+  },
+  ukg: {
+    emoji: '🚀',
+    bg: 'bg-[#F0ECFF]',
+    pill: 'bg-twilight text-white',
+    accent: 'text-twilight',
+    shortDesc: 'Early reading, science curiosity & school readiness.',
+    chips: ['Early Reading', 'Mini Science', 'Team Games'],
+  },
+};
 
 export const Programs: React.FC = () => {
   const [programs, setPrograms] = useState<Program[]>(PROGRAMS_DATA);
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start center", "end bottom"]
-  });
-
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const [activeId, setActiveId] = useState<string>(PROGRAMS_DATA[0].id);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     const fetchPrograms = async () => {
       try {
-        const { data, error } = await supabase
-          .from('programs')
-          .select('*')
-          .order('id', { ascending: true });
-        
+        const { data, error } = await supabase.from('programs').select('*').order('id', { ascending: true });
         if (error) throw error;
         if (data && data.length > 0) {
-          const mapped: Program[] = data.map(item => ({
+          const mapped: Program[] = data.map((item) => ({
             id: item.id,
             name: item.name,
             stars: item.stars,
             ageRange: item.age_range,
             highlights: item.highlights,
             timing: item.timing,
-            annualFee: item.annual_fee
+            annualFee: item.annual_fee,
           }));
-          
           const order = ['playgroup', 'nursery', 'lkg', 'ukg'];
           mapped.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-          
           setPrograms(mapped);
+          setActiveId(mapped[0].id);
         }
       } catch (err) {
         console.error('Failed to fetch programs from Supabase, using local fallback:', err);
       }
     };
-
     fetchPrograms();
   }, []);
 
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.to('.prog-float', {
+        y: -16,
+        rotation: 8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
+  const activeProgram = programs.find((p) => p.id === activeId) || programs[0];
+  const meta = PROGRAM_META[activeProgram.id] || PROGRAM_META.playgroup;
+
+  const scrollToBook = () => {
+    document.getElementById('book-visit')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <section id="programs" className="bg-white scroll-mt-12 relative z-10">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 py-24 md:py-32">
-        
-        <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-24 relative">
-          
-          {/* Left Side: Sticky Text */}
-          <div className="w-full lg:w-1/3 lg:sticky lg:top-32 lg:self-start lg:h-fit z-20 pb-12 lg:pb-0">
-            <div>
-              <motion.h2 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-                className="text-ink text-editorial-hero font-bold tracking-tight leading-[1.05] text-balance"
-              >
-                Four milestones. <br/>
-                <span className="text-ink/40 italic font-serif font-normal block mt-2">One continuous light.</span>
-              </motion.h2>
-
-            </div>
-          </div>
-
-          {/* Right Side: Sticky Card Stacking Container */}
-          <div ref={containerRef} className="w-full lg:w-2/3 relative pt-12 lg:pt-0 pb-[80vh]">
-            <ScrollStack
-              useWindowScroll={true}
-              itemDistance={50}
-              itemStackDistance={30}
-              stackPosition="20%"
-              scaleEndPosition="5%"
-              baseScale={0.85}
-              itemScale={0.03}
-              blurAmount={0}
-            >
-              {programs.map((prog, index) => {
-                const bgColors = ['bg-[#FDF9F1]', 'bg-[#FFF5F3]', 'bg-[#F2FAF6]', 'bg-[#F4F6FB]'];
-                const textColors = ['text-marigold', 'text-coral', 'text-meadow', 'text-twilight'];
-                const bgClass = bgColors[index % bgColors.length];
-                const textClass = textColors[index % textColors.length];
-
-                return (
-                  <ScrollStackItem key={prog.id} itemClassName="w-full">
-                    <div className={`card-playful flex flex-col w-full min-h-[55vh] md:min-h-[500px] p-6 md:p-10 ${bgClass}`}>
-                       {/* Top Identity Block */}
-                       <div className="flex justify-between items-start mb-auto">
-                         <div className="inline-block bg-white text-ink font-display font-bold text-sm tracking-wide px-5 py-2.5 rounded-full border-2 border-ink shadow-[2px_2px_0_#2C3E50]">
-                           Ages {prog.ageRange}
-                         </div>
-                         <div className="flex items-center space-x-1.5 bg-white px-4 py-2.5 rounded-full border-2 border-ink shadow-[2px_2px_0_#2C3E50]">
-                           {Array.from({ length: 4 }).map((_, i) => (
-                             <HandDrawnStar
-                               key={i}
-                               size={20}
-                               filled={i < prog.stars}
-                               className={i < prog.stars ? textClass : 'text-black/10'}
-                             />
-                           ))}
-                         </div>
-                       </div>
-
-                       {/* Middle Content */}
-                       <div className="flex flex-col md:flex-row gap-8 mt-8 mb-auto">
-                          <div className="md:w-1/2">
-                             <h3 className="text-ink font-display font-bold text-4xl md:text-5xl lg:text-6xl tracking-tight leading-[1]">
-                               {prog.name}
-                             </h3>
-                          </div>
-                          <div className="md:w-1/2 flex flex-col justify-end pt-4 md:pt-0">
-                             <ul className="space-y-5">
-                               {prog.highlights.slice(0, 3).map((highlight, idx) => (
-                                 <li key={idx} className="flex items-start">
-                                   <span className={`mt-2.5 mr-5 shrink-0 w-2 h-2 rounded-full ${textClass.replace('text-', 'bg-')}`} />
-                                   <span className="text-ink/80 font-sans text-base md:text-lg leading-relaxed">
-                                     {highlight}
-                                   </span>
-                                 </li>
-                               ))}
-                             </ul>
-                          </div>
-                       </div>
-
-                       {/* Footer Meta */}
-                       <div className="pt-8 border-t border-black/10 flex justify-between items-center mt-auto">
-                          <div>
-                             <span className="text-ink/40 font-mono text-[10px] uppercase tracking-widest block mb-2">Timing</span>
-                             <span className="text-ink font-medium text-lg">{prog.timing}</span>
-                          </div>
-                          <div className="text-right">
-                             <span className="text-ink/40 font-mono text-[10px] uppercase tracking-widest block mb-2">Value</span>
-                             <span className="text-ink font-medium text-lg">₹{prog.annualFee.toLocaleString()}/yr</span>
-                          </div>
-                       </div>
-                    </div>
-                  </ScrollStackItem>
-                );
-              })}
-            </ScrollStack>
-          </div>
-
-        </div>
+    <section
+      id="programs"
+      ref={sectionRef}
+      className="pt-20 pb-28 md:pt-28 md:pb-36 bg-cream bg-polka relative z-10 overflow-hidden scroll-mt-24 md:scroll-mt-28"
+    >
+      <div className="absolute top-14 left-6 hidden xl:block opacity-75 pointer-events-none animate-wiggle">
+        <ToyBlocksDoodle size={76} />
       </div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="prog-reveal text-center max-w-2xl mx-auto mb-10">
+          <span className="inline-flex items-center gap-2 bg-white border-2 border-ink rounded-full px-4 py-1 font-display font-bold text-sm text-ink mb-4 shadow-[2px_2px_0_#2C3E50]">
+            🧩 Our Programs
+          </span>
+          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.08]">
+            Pick your child&apos;s{' '}
+            <span className="text-twilight-deep inline-block rotate-1 bg-white px-4 py-1 rounded-2xl border-4 border-twilight border-dashed">
+              star stage.
+            </span>
+          </h2>
+        </div>
+
+        {/* Interactive Age Selector Tabs */}
+        <div className="prog-reveal flex flex-wrap justify-center gap-3 mb-10">
+          {programs.map((prog) => {
+            const pMeta = PROGRAM_META[prog.id] || PROGRAM_META.playgroup;
+            const isActive = prog.id === activeProgram.id;
+            return (
+              <button
+                key={prog.id}
+                type="button"
+                onClick={(e) => {
+                  setActiveId(prog.id);
+                  triggerStarBurst(e.clientX, e.clientY, 8);
+                }}
+                className={`flex items-center gap-2.5 px-5 py-3 rounded-full border-4 border-ink font-display font-bold text-base md:text-lg transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? `${pMeta.pill} shadow-[0_6px_0_#2C3E50] -translate-y-1 scale-105`
+                    : 'bg-white text-ink shadow-[0_3px_0_#2C3E50] hover:-translate-y-0.5'
+                }`}
+              >
+                <span className="text-xl">{pMeta.emoji}</span>
+                <span>{prog.name.replace('Lower Kindergarten (LKG)', 'LKG').replace('Upper Kindergarten (UKG)', 'UKG')}</span>
+                <span className="text-xs font-sans font-bold opacity-80 hidden sm:inline">
+                  ({prog.ageRange})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Interactive Showcase Card */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeProgram.id}
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+            className={`card-playful ${meta.bg} p-7 sm:p-10 md:p-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center`}
+          >
+            {/* Left Identity */}
+            <div className="md:col-span-7 space-y-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 bg-white px-4 py-1.5 rounded-full border-3 border-ink font-display font-bold text-sm shadow-[2px_2px_0_#2C3E50]">
+                  Ages {activeProgram.ageRange}
+                </span>
+                <span className="inline-flex items-center gap-1 bg-white px-3 py-1.5 rounded-full border-3 border-ink shadow-[2px_2px_0_#2C3E50]">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <HandDrawnStar
+                      key={i}
+                      size={16}
+                      filled={i < activeProgram.stars}
+                      className={i < activeProgram.stars ? meta.accent : 'text-black/15'}
+                    />
+                  ))}
+                </span>
+              </div>
+
+              <h3 className="text-ink font-display font-bold text-4xl md:text-5xl leading-tight flex items-center gap-3">
+                <span className="text-4xl md:text-5xl animate-wiggle inline-block">{meta.emoji}</span>
+                <span>{activeProgram.name}</span>
+              </h3>
+
+              <p className="text-ink/80 font-sans font-semibold text-lg md:text-xl leading-snug max-w-lg">
+                {meta.shortDesc}
+              </p>
+
+              {/* Bite-sized skill chips instead of dense paragraphs */}
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                {meta.chips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="inline-flex items-center gap-1.5 bg-white/90 px-4 py-2 rounded-full border-2 border-ink/20 font-display font-bold text-sm text-ink"
+                  >
+                    <Sparkles size={14} className={meta.accent} />
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Quick Info & CTA */}
+            <div className="md:col-span-5 bg-white rounded-[1.75rem] border-4 border-ink shadow-[5px_5px_0_#2C3E50] p-6 space-y-5">
+              <div className="flex items-center justify-between border-b-2 border-dashed border-ink/15 pb-4">
+                <span className="flex items-center gap-2 text-ink/60 font-sans font-bold text-sm">
+                  <Clock size={16} className={meta.accent} />
+                  Timing
+                </span>
+                <span className="font-display font-bold text-base text-ink">{activeProgram.timing}</span>
+              </div>
+
+              <div className="flex items-center justify-between border-b-2 border-dashed border-ink/15 pb-4">
+                <span className="text-ink/60 font-sans font-bold text-sm">Annual Fee</span>
+                <span className="font-display font-bold text-2xl text-ink">
+                  ₹{activeProgram.annualFee.toLocaleString()}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  triggerStarBurst(e.clientX, e.clientY, 12);
+                  scrollToBook();
+                }}
+                className="w-full btn-playful bg-marigold text-ink py-3.5 text-base flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Try a Free Visit</span>
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <WaveDivider fill="#FFFFFF" className="absolute bottom-0 left-0 right-0" />
     </section>
   );
 };

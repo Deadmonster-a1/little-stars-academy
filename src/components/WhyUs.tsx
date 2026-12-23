@@ -1,155 +1,149 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useLayoutEffect } from 'react';
+import { motion } from 'motion/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { WHY_US_DATA } from '../data';
 import { SafetyStarBurst, PlayGrowthPath, SmallGroupsCircles, UpdatesEnvelope } from './SVGIcons';
+import { CrayonDoodle, WaveDivider, triggerStarBurst } from './KidsElements';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CARDS = [
+  {
+    id: 'safety',
+    emoji: '🛡️',
+    title: 'Safe & Cozy',
+    short: '1:8 ratio in child-proofed, sunny rooms.',
+    bg: 'bg-[#FFF7E2]',
+    accent: 'text-marigold-deep',
+    badge: 'bg-marigold',
+    tilt: 'md:-rotate-1',
+    icon: SafetyStarBurst,
+  },
+  {
+    id: 'play',
+    emoji: '🧩',
+    title: 'Play-First Learning',
+    short: 'No boring worksheets—just blocks, sand & joy.',
+    bg: 'bg-[#FFEFF3]',
+    accent: 'text-coral',
+    badge: 'bg-coral text-white',
+    tilt: 'md:rotate-1',
+    icon: PlayGrowthPath,
+  },
+  {
+    id: 'size',
+    emoji: '🤗',
+    title: 'Tiny Groups',
+    short: 'Every child gets warm 1-on-1 attention.',
+    bg: 'bg-[#EBFAF3]',
+    accent: 'text-meadow',
+    badge: 'bg-meadow',
+    tilt: 'md:-rotate-1',
+    icon: SmallGroupsCircles,
+  },
+  {
+    id: 'updates',
+    emoji: '📸',
+    title: 'Daily Photo Notes',
+    short: 'Meals, naps & giggles sent to your phone.',
+    bg: 'bg-[#F0ECFF]',
+    accent: 'text-twilight',
+    badge: 'bg-twilight text-white',
+    tilt: 'md:rotate-1',
+    icon: UpdatesEnvelope,
+  },
+];
+
 export const WhyUs: React.FC = () => {
-  const container = useRef<HTMLElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  
-  const renderIcon = (id: string) => {
-    switch (id) {
-      case 'safety':
-        return <SafetyStarBurst className="w-16 h-16 md:w-24 md:h-24" />;
-      case 'play':
-        return <PlayGrowthPath className="w-16 h-16 md:w-24 md:h-24" />;
-      case 'size':
-        return <SmallGroupsCircles className="w-16 h-16 md:w-24 md:h-24" />;
-      case 'updates':
-        return <UpdatesEnvelope className="w-16 h-16 md:w-24 md:h-24" />;
-      default:
-        return null;
-    }
-  };
+  const containerRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      // Hover Physics via GSAP
-      const cards = gsap.utils.toArray<HTMLElement>('.bento-card');
-      
-      cards.forEach((card) => {
-        const bg = card.querySelector('.bento-bg');
-        const content = card.querySelector('.bento-content');
-        
-        card.addEventListener('mouseenter', () => {
-          gsap.to(bg, { scale: 1.1, duration: 0.5, ease: 'back.out(1.5)' });
-          gsap.to(content, { y: -10, rotation: gsap.utils.random(-3, 3), duration: 0.5, ease: 'back.out(1.5)' });
-        });
-        
-        card.addEventListener('mouseleave', () => {
-          gsap.to(bg, { scale: 1, duration: 0.5, ease: 'power2.out' });
-          gsap.to(content, { y: 0, rotation: 0, duration: 0.5, ease: 'power2.out' });
-        });
+      gsap.to('.why-crayon', {
+        y: -18,
+        rotation: 20,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
       });
-      
-      // Scroll animation (Entrance)
-      gsap.fromTo(cards, 
-        { y: 100, opacity: 0 },
-        { 
-          y: 0, 
-          opacity: 1, 
-          duration: 1, 
-          stagger: 0.1, 
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: gridRef.current,
-            start: 'top 80%',
-          }
-        }
-      );
-
-      // Scroll Parallax (Scrub)
-      cards.forEach((card, i) => {
-        gsap.to(card, {
-          y: -50 * (i % 2 === 0 ? 1 : 1.5), // Different speeds for odd/even cards
-          ease: 'none',
-          scrollTrigger: {
-            trigger: gridRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          }
-        });
-      });
-    }, container);
+    }, containerRef);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="why-us" ref={container} className="py-32 md:py-48 bg-white relative z-10 overflow-hidden">
+    <section
+      id="why-us"
+      ref={containerRef}
+      className="pt-20 pb-28 md:pt-28 md:pb-36 bg-white relative z-10 overflow-hidden scroll-mt-24 md:scroll-mt-28"
+    >
+      {/* Decorative Crayon */}
+      <div className="why-crayon absolute top-14 right-8 hidden md:block rotate-12 opacity-85 pointer-events-none">
+        <CrayonDoodle size={92} color="#FF6B8B" />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Editorial Section Header - Massive AIDA Spacing */}
-        <div className="max-w-4xl mb-24 md:mb-32">
-          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-black tracking-tight leading-[1.05] text-balance">
-            Why parents trust <br/>
-            <span className="text-coral inline-block -rotate-2 bg-marigold/20 px-6 py-2 rounded-3xl mt-4 border-4 border-coral border-dashed">our starry world.</span>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
+        >
+          <span className="inline-flex items-center gap-2 bg-marigold/25 border-2 border-ink rounded-full px-4 py-1 font-display font-bold text-sm text-ink mb-4 shadow-[2px_2px_0_#2C3E50]">
+            ✨ Why Families Love Us
+          </span>
+          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.08]">
+            Made for{' '}
+            <span className="text-coral inline-block -rotate-2 bg-[#FFEFF3] px-4 py-1 rounded-2xl border-4 border-coral border-dashed">
+              happy kids.
+            </span>
           </h2>
-          <p className="text-ink/70 font-sans text-xl md:text-2xl leading-relaxed mt-10 max-w-2xl text-balance">
-            We don’t believe in dry, conveyor-belt teaching. Every corner of our academy is optimized for emotional grounding, safety, and immersive discovery.
-          </p>
-        </div>
+        </motion.div>
 
-        {/* Playful Bento Grid */}
-        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-[400px] grid-flow-dense gap-8">
-          
-          {WHY_US_DATA.map((card, index) => {
-            // Calculate spans to make a dense grid
-            // 4 items: Let's do:
-            // 1st item: col-span-2 row-span-1
-            // 2nd item: col-span-1 row-span-2
-            // 3rd item: col-span-1 row-span-1
-            // 4th item: col-span-1 row-span-1
-            let spanClasses = 'col-span-1 row-span-1';
-            let bgClass = 'bg-[#FDF9F1]';
-            let textClass = 'text-marigold';
-
-            if (index === 0) {
-              spanClasses = 'md:col-span-2 md:row-span-1';
-              bgClass = 'bg-[#FDF9F1] text-marigold';
-            } else if (index === 1) {
-              spanClasses = 'md:col-span-1 md:row-span-2';
-              bgClass = 'bg-[#FFF5F3] text-coral';
-            } else if (index === 2) {
-              spanClasses = 'md:col-span-1 md:row-span-1';
-              bgClass = 'bg-[#F2FAF6] text-meadow';
-            } else if (index === 3) {
-              spanClasses = 'md:col-span-1 md:row-span-1';
-              bgClass = 'bg-[#F4F6FB] text-twilight';
-            }
-            
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {CARDS.map((card, index) => {
+            const IconComp = card.icon;
             return (
-              <div 
-                key={card.id} 
-                className={`bento-card card-playful relative group p-10 flex flex-col justify-between ${bgClass.split(' ')[0]} ${spanClasses}`}
+              <motion.div
+                key={card.id}
+                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: index * 0.08, type: 'spring', stiffness: 220, damping: 20 }}
+                whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
+                onClick={(e) => triggerStarBurst(e.clientX, e.clientY, 10)}
+                className={`card-playful ${card.bg} ${card.tilt} p-7 flex flex-col justify-between min-h-[260px] cursor-pointer group select-none relative`}
               >
-                {/* Background that scales on hover */}
-                <div className={`bento-bg absolute inset-0 ${bgClass} opacity-50 z-0`}></div>
-                
-                {/* Content */}
-                <div className="bento-content relative z-10 flex flex-col h-full justify-between">
-                  <div className={`transform scale-125 origin-top-left drop-shadow-sm opacity-80 mix-blend-multiply ${bgClass.split(' ')[1]}`}>
-                    {renderIcon(card.id)}
+                <div className="flex items-start justify-between">
+                  <div className={`w-16 h-16 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${card.accent}`}>
+                    <IconComp className="w-full h-full" />
                   </div>
-                  
-                  <div className="mt-8">
-                    <h3 className="text-ink font-display font-bold text-3xl md:text-4xl tracking-tight mb-4">
-                      {card.title}
-                    </h3>
-                    <p className="text-ink/80 font-sans text-lg md:text-xl leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
+                  <span
+                    className={`w-11 h-11 rounded-full border-3 border-ink shadow-[2px_2px_0_#2C3E50] flex items-center justify-center text-xl ${card.badge} transition-transform duration-300 group-hover:rotate-12`}
+                  >
+                    {card.emoji}
+                  </span>
                 </div>
-              </div>
+
+                <div className="mt-6">
+                  <h3 className="text-ink font-display font-bold text-2xl leading-tight mb-2">
+                    {card.title}
+                  </h3>
+                  <p className="text-ink/75 font-sans font-semibold text-base leading-snug">
+                    {card.short}
+                  </p>
+                </div>
+              </motion.div>
             );
           })}
         </div>
-
       </div>
+
+      <WaveDivider fill="#FFF9F2" className="absolute bottom-0 left-0 right-0" />
     </section>
   );
 };

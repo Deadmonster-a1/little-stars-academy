@@ -1,97 +1,106 @@
 import React, { useRef, useLayoutEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Environment, ContactShadows } from '@react-three/drei';
+import { Float, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const GlassSphere = ({ position, scale, color }: any) => {
-  return (
-    <Float speed={2} rotationIntensity={1.5} floatIntensity={2} floatingRange={[-0.5, 0.5]}>
-      <mesh position={position} scale={scale}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshPhysicalMaterial 
-          color={color}
-          transmission={0.9}
-          opacity={1}
-          transparent
-          roughness={0.1}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-        />
-      </mesh>
-    </Float>
-  );
-};
+const PlayfulSphere = ({ position, scale, color }: { position: [number, number, number]; scale: number; color: string }) => (
+  <Float speed={2} rotationIntensity={1.2} floatIntensity={1.8} floatingRange={[-0.45, 0.45]}>
+    <mesh position={position} scale={scale}>
+      <sphereGeometry args={[1, 28, 28]} />
+      <meshPhysicalMaterial
+        color={color}
+        roughness={0.2}
+        metalness={0.05}
+        clearcoat={0.9}
+        clearcoatRoughness={0.12}
+      />
+    </mesh>
+  </Float>
+);
 
-const GlossyTorus = ({ position, rotation, scale, color }: any) => {
-  return (
-    <Float speed={1.5} rotationIntensity={2} floatIntensity={1.5} floatingRange={[-0.4, 0.4]}>
-      <mesh position={position} rotation={rotation} scale={scale}>
-        <torusGeometry args={[1, 0.35, 32, 64]} />
-        <meshPhysicalMaterial 
-          color={color} 
-          metalness={0.1}
-          roughness={0.15}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-        />
-      </mesh>
-    </Float>
-  );
-};
+const GlossyTorus = ({
+  position,
+  rotation,
+  scale,
+  color,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: number;
+  color: string;
+}) => (
+  <Float speed={1.5} rotationIntensity={1.8} floatIntensity={1.5} floatingRange={[-0.4, 0.4]}>
+    <mesh position={position} rotation={rotation} scale={scale}>
+      <torusGeometry args={[1, 0.36, 24, 48]} />
+      <meshPhysicalMaterial
+        color={color}
+        metalness={0.08}
+        roughness={0.18}
+        clearcoat={1}
+        clearcoatRoughness={0.1}
+      />
+    </mesh>
+  </Float>
+);
 
-const GlassIcosahedron = ({ position, rotation, scale, color }: any) => {
-  return (
-    <Float speed={2.5} rotationIntensity={3} floatIntensity={2.5} floatingRange={[-0.6, 0.6]}>
-      <mesh position={position} rotation={rotation} scale={scale}>
-        <icosahedronGeometry args={[1, 0]} />
-        <meshPhysicalMaterial 
-          color={color}
-          transmission={0.9}
-          opacity={1}
-          transparent
-          roughness={0.1}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-        />
-      </mesh>
-    </Float>
-  );
-};
+const ToyBlock = ({
+  position,
+  rotation,
+  scale,
+  color,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: number;
+  color: string;
+}) => (
+  <Float speed={1.8} rotationIntensity={2.2} floatIntensity={1.6} floatingRange={[-0.45, 0.45]}>
+    <mesh position={position} rotation={rotation} scale={scale}>
+      <octahedronGeometry args={[1, 0]} />
+      <meshPhysicalMaterial
+        color={color}
+        roughness={0.18}
+        metalness={0.08}
+        clearcoat={1}
+        clearcoatRoughness={0.1}
+      />
+    </mesh>
+  </Float>
+);
 
 const SceneGroup = () => {
-  const groupRef = useRef<THREE.Group>(null);
-  
-  // Create a scroll-driven timeline to move the 3D objects as user scrolls
+  const scrollGroupRef = useRef<THREE.Group>(null);
+  const mouseGroupRef = useRef<THREE.Group>(null);
+
   useLayoutEffect(() => {
-    if (!groupRef.current) return;
-    
+    if (!scrollGroupRef.current) return;
+
     const ctx = gsap.context(() => {
-      // Animate the entire group's Y position and rotation based on scroll
-      gsap.to(groupRef.current!.position, {
-        y: 8, // move up
-        ease: "none",
+      gsap.to(scrollGroupRef.current!.position, {
+        y: 8,
+        ease: 'none',
         scrollTrigger: {
           trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1, // smooth scrubbing
-        }
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+        },
       });
 
-      gsap.to(groupRef.current!.rotation, {
-        y: Math.PI * 2, // 360 degree spin over the course of the page
-        x: Math.PI * 0.5,
-        ease: "none",
+      gsap.to(scrollGroupRef.current!.rotation, {
+        y: Math.PI * 1.4,
+        x: Math.PI * 0.25,
+        ease: 'none',
         scrollTrigger: {
           trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
+          start: 'top top',
+          end: 'bottom bottom',
           scrub: 1.5,
-        }
+        },
       });
     });
 
@@ -99,49 +108,75 @@ const SceneGroup = () => {
   }, []);
 
   useFrame((state) => {
-    if (groupRef.current) {
-      const mouseX = (state.pointer.x * Math.PI) / 10;
-      const mouseY = (state.pointer.y * Math.PI) / 10;
-      // Add a slight tilt based on mouse position (on top of the scroll rotation)
-      // We apply this to individual items or a nested group, but here we just add to rotation
-      // Actually, since GSAP controls groupRef rotation, we should create a nested group for mouse
-    }
+    if (!mouseGroupRef.current) return;
+    const targetX = (state.pointer.y * Math.PI) / 14;
+    const targetY = (state.pointer.x * Math.PI) / 12;
+    mouseGroupRef.current.rotation.x = THREE.MathUtils.lerp(mouseGroupRef.current.rotation.x, targetX, 0.05);
+    mouseGroupRef.current.rotation.y = THREE.MathUtils.lerp(mouseGroupRef.current.rotation.y, targetY, 0.05);
   });
 
   return (
-    <group ref={groupRef}>
-      {/* Abstract playful geometric composition */}
-      <GlassSphere position={[-4, 1.5, -2]} scale={1.2} color="#FFC837" /> {/* Marigold */}
-      <GlossyTorus position={[4.5, -1, -3]} rotation={[0.5, -0.2, 0]} scale={1.5} color="#FF6B8B" /> {/* Coral/Pink */}
-      <GlassIcosahedron position={[-2.5, -2.5, 1]} rotation={[0.2, 0.4, 0]} scale={0.8} color="#4CB5F5" /> {/* Blue */}
-      <GlassSphere position={[3.5, 3, -1]} scale={0.9} color="#32D48C" /> {/* Green */}
-      
-      {/* Tiny floating elements for depth */}
-      <GlossyTorus position={[-5.5, -2, -5]} rotation={[1, 1, 0]} scale={0.4} color="#FFC837" />
-      <GlassIcosahedron position={[5.5, 2.5, -4]} rotation={[-1, 0, 1]} scale={0.5} color="#ffffff" />
-      
-      {/* Additional elements spread out vertically so they appear during scroll */}
-      <GlassSphere position={[-3, -8, -3]} scale={1.5} color="#FF6B8B" /> 
-      <GlossyTorus position={[4, -12, -2]} rotation={[1, 0.5, 0]} scale={1.2} color="#32D48C" />
-      <GlassIcosahedron position={[-5, -16, -4]} rotation={[0, 1, 0.5]} scale={1} color="#FFC837" />
+    <group ref={scrollGroupRef}>
+      <group ref={mouseGroupRef}>
+        <PlayfulSphere position={[-4.5, 1.8, -2.5]} scale={0.95} color="#FFC837" />
+        <GlossyTorus position={[4.8, -1.2, -3]} rotation={[0.5, -0.2, 0]} scale={1.1} color="#FF6B8B" />
+        <ToyBlock position={[-3, -2.5, -1]} rotation={[0.2, 0.4, 0]} scale={0.7} color="#4CB5F5" />
+        <PlayfulSphere position={[3.8, 3.1, -2]} scale={0.72} color="#32D48C" />
+
+        <GlossyTorus position={[-6, -2.2, -5.5]} rotation={[1, 1, 0]} scale={0.45} color="#8A64FF" />
+        <ToyBlock position={[5.6, 2.4, -4.5]} rotation={[-1, 0, 1]} scale={0.5} color="#FFC837" />
+
+        <PlayfulSphere position={[-3.4, -8, -3.5]} scale={1.1} color="#FF6B8B" />
+        <GlossyTorus position={[4.2, -12, -2.5]} rotation={[1, 0.5, 0]} scale={1.0} color="#32D48C" />
+        <ToyBlock position={[-4.8, -15.5, -4]} rotation={[0, 1, 0.5]} scale={0.85} color="#8A64FF" />
+      </group>
     </group>
   );
 };
 
+class WebGLErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(err: Error) {
+    console.warn('3D scene disabled due to WebGL error:', err.message);
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 export const Global3DScene: React.FC = () => {
   return (
-    <div className="fixed inset-0 pointer-events-none z-0">
-      <Canvas dpr={[1, 1.2]} camera={{ position: [0, 0, 9], fov: 45 }} gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}>
-        <ambientLight intensity={1.5} />
-        <directionalLight position={[5, 10, 5]} intensity={2.5} color="#ffffff" castShadow />
-        <directionalLight position={[-5, -5, -5]} intensity={1.5} color="#FFB84D" />
-        <directionalLight position={[0, -10, 0]} intensity={1} color="#4D94FF" />
-        
-        <React.Suspense fallback={null}>
-          <Environment preset="city" />
-          <SceneGroup />
-        </React.Suspense>
-      </Canvas>
-    </div>
+    <WebGLErrorBoundary>
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-65">
+        <Canvas
+          dpr={[1, 1.25]}
+          camera={{ position: [0, 0, 9.5], fov: 45 }}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        >
+          <ambientLight intensity={1.3} />
+          <directionalLight position={[5, 10, 5]} intensity={2.2} color="#ffffff" />
+          <directionalLight position={[-5, -5, -5]} intensity={1.2} color="#FFB84D" />
+          <directionalLight position={[0, -10, 0]} intensity={0.8} color="#8A64FF" />
+
+          <React.Suspense fallback={null}>
+            <Environment preset="city" />
+            <SceneGroup />
+          </React.Suspense>
+        </Canvas>
+      </div>
+    </WebGLErrorBoundary>
   );
 };

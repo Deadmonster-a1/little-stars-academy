@@ -1,176 +1,164 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { motion } from 'motion/react';
-import gsap from 'gsap';
+import { motion, AnimatePresence } from 'motion/react';
+import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TESTIMONIALS_DATA } from '../data';
 import { HandDrawnStar } from './SVGIcons';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Testimonial } from '../types';
-import { Quote } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { WaveDivider, triggerStarBurst } from './KidsElements';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Testimonials: React.FC = () => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>(TESTIMONIALS_DATA);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const scrollWrapperRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     const fetchTestimonials = async () => {
       try {
-        const { data, error } = await supabase
-          .from('testimonials')
-          .select('*');
-
+        const { data, error } = await supabase.from('testimonials').select('*');
         if (error) throw error;
         if (data && data.length > 0) {
-          const mapped: Testimonial[] = data.map(item => ({
-            id: item.id,
-            quote: item.content,
-            parentName: item.parent_name,
-            programName: item.role_desc,
-            rating: item.rating
-          }));
-          setTestimonials(mapped);
+          setTestimonials(
+            data.map((item) => ({
+              id: item.id,
+              quote: item.content,
+              parentName: item.parent_name,
+              programName: item.role_desc,
+              rating: item.rating,
+            }))
+          );
         }
       } catch (err) {
         console.error('Failed to fetch testimonials from Supabase, using local fallback:', err);
       }
     };
-
     fetchTestimonials();
   }, []);
 
   useLayoutEffect(() => {
-    // We only want to run this once testimonials are loaded/rendered
-    if (!containerRef.current || !scrollWrapperRef.current) return;
-    
-    // Slight delay to ensure DOM is painted (especially useful if dynamically sized)
     const ctx = gsap.context(() => {
-      const wrapper = scrollWrapperRef.current;
-      
-      if (wrapper) {
-        // Calculate how far to translate the wrapper horizontally
-        const xOffset = -(wrapper.scrollWidth - document.documentElement.clientWidth + 100);
-
-        gsap.to(wrapper, {
-          x: xOffset,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            pin: true,
-            scrub: 1,
-            start: "center center", // Pin when the container is in the center
-            end: () => `+=${wrapper.scrollWidth - document.documentElement.clientWidth + 100}`, // Scroll duration exactly matches width of content
-            invalidateOnRefresh: true
-          }
-        });
-      }
-    }, containerRef);
-
+      gsap.to('.testi-float', {
+        y: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    }, sectionRef);
     return () => ctx.revert();
-  }, [testimonials]);
+  }, []);
+
+  const current = testimonials[active] || testimonials[0];
+  const prev = () => setActive((i) => (i - 1 + testimonials.length) % testimonials.length);
+  const next = () => setActive((i) => (i + 1) % testimonials.length);
 
   return (
-    <section id="testimonials" ref={containerRef} className="py-24 md:py-32 bg-white relative z-10 overflow-hidden h-screen flex flex-col justify-center">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full shrink-0">
-        
-        {/* Editorial Section Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 md:mb-24">
-          <div className="max-w-2xl space-y-6">
+    <section
+      id="testimonials"
+      ref={sectionRef}
+      className="pt-20 pb-28 md:pt-28 md:pb-36 bg-cream bg-polka relative z-10 overflow-hidden scroll-mt-24 md:scroll-mt-28"
+    >
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="testi-reveal text-center mb-10 md:mb-14">
+          <span className="inline-flex items-center gap-2 bg-white border-2 border-ink rounded-full px-4 py-1 font-display font-bold text-sm text-ink mb-4 shadow-[2px_2px_0_#2C3E50]">
+            💬 Parent Love
+          </span>
+          <h2 className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.08]">
+            Happy families{' '}
+            <span className="text-marigold-deep inline-block rotate-1 bg-white px-4 py-1 rounded-2xl border-4 border-marigold border-dashed">
+              say it best.
+            </span>
+          </h2>
+        </div>
+
+        <div className="testi-reveal relative">
+          <AnimatePresence mode="wait">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center space-x-4"
+              key={current.id}
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -18, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+              className="card-playful bg-white p-8 sm:p-12 text-center relative"
             >
-              <div className="h-[1px] w-12 bg-coral/40"></div>
-              <span className="text-coral font-mono text-[10px] uppercase tracking-[0.2em] font-bold">
-                Heartfelt Echoes
-              </span>
+              <div className="w-14 h-14 mx-auto -mt-14 mb-6 rounded-full bg-coral border-4 border-ink shadow-[3px_3px_0_#2C3E50] flex items-center justify-center">
+                <Quote size={24} className="text-white fill-current" />
+              </div>
+
+              <div className="flex items-center justify-center gap-1 mb-5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <HandDrawnStar
+                    key={i}
+                    size={22}
+                    filled={i < current.rating}
+                    className={i < current.rating ? 'text-marigold' : 'text-black/10'}
+                  />
+                ))}
+              </div>
+
+              <p className="font-display font-bold text-ink text-2xl md:text-3xl leading-snug max-w-2xl mx-auto mb-8">
+                “{current.quote}”
+              </p>
+
+              <div>
+                <h4 className="font-display font-bold text-xl text-ink">{current.parentName}</h4>
+                <span className="inline-block mt-1 bg-marigold/25 px-3 py-0.5 rounded-full font-sans font-bold text-xs text-ink/75">
+                  {current.programName}
+                </span>
+              </div>
             </motion.div>
-            
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="text-ink text-4xl md:text-5xl lg:text-6xl font-display font-black tracking-tight leading-[1.05]"
+          </AnimatePresence>
+
+          {/* Controls */}
+          <div className="flex items-center justify-center gap-5 mt-8">
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous testimonial"
+              className="w-12 h-12 rounded-full bg-white border-3 border-ink shadow-[0_3px_0_#2C3E50] flex items-center justify-center hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
             >
-              Parent voices from <br/>
-              <span className="text-marigold inline-block rotate-2 bg-marigold/10 px-6 py-2 rounded-3xl mt-4 border-4 border-marigold border-dashed">our community.</span>
-            </motion.h2>
-          </div>
-          
-          <motion.div
-             initial={{ opacity: 0, x: 20 }}
-             whileInView={{ opacity: 1, x: 0 }}
-             viewport={{ once: true, margin: '-100px' }}
-             transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-             className="hidden md:flex items-center space-x-2 text-ink/40 font-mono text-[10px] uppercase tracking-widest font-bold"
-          >
-             <span>Scroll to explore</span>
-             <span>→</span>
-          </motion.div>
-        </div>
-      </div>
+              <ChevronLeft size={22} strokeWidth={3} />
+            </button>
 
-      {/* Massive Typographic Overlapping Carousel */}
-      <div className="relative w-full">
-        {/* Horizontal wrapping container */}
-        <div className="flex w-full pl-4 sm:pl-6 lg:pl-[max(2rem,calc((100vw-1400px)/2))] py-8">
-          <div 
-            ref={scrollWrapperRef}
-            className="flex space-x-8 md:space-x-16 pr-32 w-max pb-16"
-          >
-            {testimonials.map((test, index) => {
-              return (
-                <div
-                  key={test.id}
-                  className="relative flex flex-col justify-between w-[85vw] md:w-[600px] lg:w-[800px] bg-white card-playful p-10 md:p-16 lg:p-20 group cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
-                >
-                  {/* Playful Wash on Hover */}
-                  <div className="absolute inset-0 bg-marigold/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            <div className="flex items-center gap-2">
+              {testimonials.map((t, idx) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={(e) => {
+                    setActive(idx);
+                    triggerStarBurst(e.clientX, e.clientY, 6);
+                  }}
+                  aria-label={`Show testimonial ${idx + 1}`}
+                  className={`h-3.5 rounded-full border-2 border-ink transition-all duration-300 cursor-pointer ${
+                    idx === active ? 'w-10 bg-marigold' : 'w-3.5 bg-white hover:bg-marigold/40'
+                  }`}
+                />
+              ))}
+            </div>
 
-                  {/* Quote Icon */}
-                  <div className="relative z-10 mb-10 lg:mb-14">
-                    <div className="w-16 h-16 bg-coral rounded-full border-4 border-ink shadow-[4px_4px_0_#2C3E50] flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12">
-                      <Quote size={28} className="text-white fill-current" />
-                    </div>
-                  </div>
-
-                  {/* Massive Typography Quote */}
-                  <div className="relative z-10 flex-grow mb-16 lg:mb-24">
-                    <p className="font-display font-bold text-ink text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tight transition-colors duration-500 group-hover:text-twilight-deep">
-                      "{test.quote}"
-                    </p>
-                  </div>
-
-                  {/* Footer Data */}
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between border-t-4 border-ink/10 pt-8 gap-4">
-                    <div className="space-y-1">
-                      <h4 className="font-display font-bold text-xl md:text-2xl tracking-tight text-ink">
-                        {test.parentName}
-                      </h4>
-                      <span className="font-mono text-[10px] font-bold tracking-widest text-ink/40 uppercase block">
-                        {test.programName}
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center space-x-1 bg-white border border-black/10 px-4 py-2 rounded-full shadow-sm">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <HandDrawnStar key={i} size={14} className={i < test.rating ? 'text-marigold' : 'text-black/10'} />
-                      ))}
-                    </div>
-                  </div>
-
-                </div>
-              );
-            })}
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next testimonial"
+              className="w-12 h-12 rounded-full bg-marigold border-3 border-ink shadow-[0_3px_0_#2C3E50] flex items-center justify-center hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
+            >
+              <ChevronRight size={22} strokeWidth={3} />
+            </button>
           </div>
         </div>
       </div>
+
+      <WaveDivider fill="#FFFFFF" className="absolute bottom-0 left-0 right-0" />
     </section>
   );
 };
